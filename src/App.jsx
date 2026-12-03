@@ -25,7 +25,7 @@ const PARTICLES = [
 ];
 
 export default function App() {
-  const { data: lanyard, loading } = useLanyard(DISCORD_ID);
+  const { data: lanyard, profile, loading } = useLanyard(DISCORD_ID);
   const [activeSection, setActiveSection] = useState('home');
   const [entered, setEntered] = useState(false);
   const [toast, setToast] = useState(null);
@@ -114,7 +114,7 @@ export default function App() {
 
       <main className="page-shell">
         <Hero brandTitle={brandTitle} />
-        <PresenceCard lanyard={lanyard} loading={loading} onNotify={showToast} />
+        <PresenceCard lanyard={lanyard} profile={profile} loading={loading} onNotify={showToast} />
         <ShowcaseMatrix lanyard={lanyard} brandTitle={brandTitle} />
         <ContactSection
           lanyard={lanyard}

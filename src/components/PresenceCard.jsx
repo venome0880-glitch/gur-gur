@@ -24,14 +24,14 @@ import {
   getAvatarDecorationUrl,
   getAvatarUrl,
   getClanTag,
-  getDiscordBadges,
   getNameplateAssets,
+  getProfileBadges,
   getStatusMeta,
 } from '../utils/discord';
 import { ambientAudio } from '../utils/ambientAudio';
 import { SocialIconSvg } from './SocialIcons';
 
-export default function PresenceCard({ lanyard, loading, onNotify }) {
+export default function PresenceCard({ lanyard, profile, loading, onNotify }) {
   const user = lanyard?.discord_user;
   const kv = lanyard?.kv || {};
   const statusMeta = getStatusMeta(lanyard?.discord_status);
@@ -39,8 +39,8 @@ export default function PresenceCard({ lanyard, loading, onNotify }) {
   const avatarUrl = getAvatarUrl(user, 512);
   const decorationUrl = getAvatarDecorationUrl(user, 240);
   const nameplate = getNameplateAssets(user);
-  const clanTag = getClanTag(user);
-  const badges = getDiscordBadges(user?.public_flags);
+  const clanTag = getClanTag(user) || getClanTag(profile?.user);
+  const badges = getProfileBadges(profile, user?.public_flags);
 
   const displayName =
     user?.global_name || user?.display_name || user?.username || (loading ? 'SYNCING...' : 'DISCORD USER');
@@ -387,12 +387,24 @@ export default function PresenceCard({ lanyard, loading, onNotify }) {
             <span>{displayName}</span>
           </h2>
 
-          {/* Decoded Discord Badges */}
+          {/* All Live Discord Profile Badges */}
           {badges.length > 0 && (
-            <div className="presence-badges-row">
+            <div className="presence-badges-row" aria-label="Discord badges">
               {badges.map((badge) => (
-                <span key={badge.id} className="discord-flag-pill" title={badge.label}>
-                  <Sparkles size={10} style={{ color: badge.color }} />
+                <span
+                  key={badge.id}
+                  className="discord-flag-pill"
+                  title={badge.description || badge.label}
+                >
+                  {badge.iconUrl ? (
+                    <img
+                      src={badge.iconUrl}
+                      alt=""
+                      className="discord-badge-icon"
+                    />
+                  ) : (
+                    <Sparkles size={11} style={{ color: badge.color }} />
+                  )}
                   <span>{badge.label}</span>
                 </span>
               ))}

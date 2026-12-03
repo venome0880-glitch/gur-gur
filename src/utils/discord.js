@@ -64,6 +64,30 @@ export function getDiscordBadges(publicFlags = 0) {
   return FLAG_DEFINITIONS.filter((flag) => (publicFlags & flag.bit) === flag.bit);
 }
 
+function formatProfileBadgeLabel(badge) {
+  const id = badge?.id || '';
+  if (id === 'premium' || id.startsWith('premium_')) return 'Nitro';
+  if (id.startsWith('guild_booster_')) return 'Server Booster';
+  if (id === 'quest_completed') return 'Quest Completed';
+  if (id === 'orb') return 'Orbs';
+  if (id === 'legacy_username') return 'Originally Known As';
+  if (id === 'active_developer') return 'Active Developer';
+  return badge?.description || id;
+}
+
+export function getProfileBadges(profile, publicFlags = 0) {
+  if (Array.isArray(profile?.badges) && profile.badges.length > 0) {
+    return profile.badges.map((badge) => ({
+      id: badge.id,
+      label: formatProfileBadgeLabel(badge),
+      description: badge.description || badge.id,
+      iconUrl: badge.icon ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : null,
+      link: badge.link || null,
+    }));
+  }
+  return getDiscordBadges(publicFlags);
+}
+
 export function getStatusMeta(status) {
   switch (status) {
     case 'online':

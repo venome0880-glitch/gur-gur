@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 const LANYARD_REST_BASE = 'https://api.lanyard.rest/v1/users';
 const LANYARD_WS_URL = 'wss://api.lanyard.rest/socket';
+const DCDN_PROFILE_BASE = 'https://dcdn.dstn.to/profile';
 
 export function useLanyard(discordId) {
   const [data, setData] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [connectionState, setConnectionState] = useState('connecting');
@@ -130,12 +132,31 @@ export function useLanyard(discordId) {
       }
     }
 
+    async function fetchProfile() {
+      try {
+        const res = await fetch(`${DCDN_PROFILE_BASE}/${discordId}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && json?.user) {
+          setProfile(json);
+        }
+      } catch {
+        // Fallback smoothly to Lanyard public_flags badges
+      }
+    }
+
     fetchInitial();
+    fetchProfile();
     connectWebSocket();
+
+    const profileRefreshTimer = setInterval(fetchProfile, 60000);
 
     return () => {
       cancelled = true;
       controller.abort();
+      clearInterval(profileRefreshTimer);
       clearTimers();
       if (wsRef.current) {
         wsRef.current.close();
@@ -144,5 +165,5 @@ export function useLanyard(discordId) {
     };
   }, [discordId]);
 
-  return { data, loading, error, connectionState };
+  return { data, profile, loading, error, connectionState };
 }
