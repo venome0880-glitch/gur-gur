@@ -44,7 +44,7 @@ export default function ShowcaseMatrix({ lanyard, brandTitle }) {
         </h2>
 
         <p className="showcase-subtitle">
-          Live web platforms, Discord automation, and cloud systems engineered by {brandTitle}.
+          Live web platforms, Discord bots, and interactive apps engineered by {brandTitle}.
         </p>
       </div>
 
@@ -53,19 +53,18 @@ export default function ShowcaseMatrix({ lanyard, brandTitle }) {
           <div
             className="matrix-grid-3d"
             style={{
-              '--tilt-x': `${24 + tilt.y}deg`,
-              '--tilt-y': `${-14 + tilt.x}deg`,
+              '--tilt-x': `${16 + tilt.y}deg`,
+              '--tilt-y': `${-9 + tilt.x}deg`,
             }}
           >
             {SHOWCASE_PROJECTS.map((project, index) => {
               const isOnline = project.status === 'ONLINE';
               const isExternal = !project.url.startsWith('#');
-              const colIndex = index % 4;
 
               return (
                 <div
                   key={project.id}
-                  className={`matrix-card-slot col-${colIndex}`}
+                  className={`matrix-card-slot slot-${index}`}
                   style={{
                     animationDelay: `${(index * 0.55) % 4}s`,
                     animationDuration: `${5.8 + (index % 3) * 0.9}s`,

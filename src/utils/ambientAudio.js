@@ -7,12 +7,14 @@ class AmbientAudioController {
     this.masterGain = null;
     this.oscillators = [];
     this.audioEl = null;
+    this.currentUrl = null;
     this.isPlaying = false;
     this.volume = 0.5;
     this.chordTimer = null;
     this.stopTimer = null;
     this.audioElUnlocked = false;
     this.unlockCancelled = false;
+    this.unlockPromise = null;
   }
 
   setVolume(vol) {
@@ -31,29 +33,37 @@ class AmbientAudioController {
 
   async unlock(customUrl = null) {
     if (customUrl) {
-      if (!this.audioEl || this.audioEl.src !== customUrl) {
+      if (!this.audioEl || this.currentUrl !== customUrl) {
         this.audioEl = new Audio(customUrl);
+        this.currentUrl = customUrl;
         this.audioEl.loop = true;
         this.audioEl.preload = 'auto';
         this.audioElUnlocked = false;
       }
       if (this.audioElUnlocked) return true;
+      if (this.unlockPromise) return this.unlockPromise;
+
       this.unlockCancelled = false;
-      try {
-        this.audioEl.muted = true;
-        await this.audioEl.play();
-        if (!this.unlockCancelled && !this.isPlaying) {
-          this.audioEl.pause();
-          this.audioEl.currentTime = 0;
+      this.unlockPromise = (async () => {
+        try {
+          this.audioEl.muted = true;
+          await this.audioEl.play();
+          if (!this.unlockCancelled && !this.isPlaying) {
+            this.audioEl.pause();
+            this.audioEl.currentTime = 0;
+          }
+          this.audioEl.muted = false;
+          this.audioEl.volume = this.volume;
+          this.audioElUnlocked = true;
+          return true;
+        } catch {
+          this.audioEl.muted = false;
+          return false;
+        } finally {
+          this.unlockPromise = null;
         }
-        this.audioEl.muted = false;
-        this.audioEl.volume = this.volume;
-        this.audioElUnlocked = true;
-        return true;
-      } catch {
-        this.audioEl.muted = false;
-        return false;
-      }
+      })();
+      return this.unlockPromise;
     }
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -82,9 +92,10 @@ class AmbientAudioController {
     }
 
     if (customUrl) {
-      if (!this.audioEl || this.audioEl.src !== customUrl) {
+      if (!this.audioEl || this.currentUrl !== customUrl) {
         this.stopImmediate();
         this.audioEl = new Audio(customUrl);
+        this.currentUrl = customUrl;
         this.audioEl.loop = true;
         this.audioEl.preload = 'auto';
         this.audioElUnlocked = false;

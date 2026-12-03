@@ -141,10 +141,10 @@ export default function PresenceCard({ lanyard, loading, onNotify }) {
     };
   }, [attemptAutoPlay]);
 
-  // Pre-unlock audio on first user interaction anywhere on the page
-  // so scrolling into Presence plays immediately without delay
+  // Pre-unlock audio on genuine user activation events anywhere on the page
+  // so scrolling into Presence auto-plays immediately
   useEffect(() => {
-    const handleFirstGesture = async (e) => {
+    const handleUserActivation = async (e) => {
       if (e.target?.closest?.('.presence-music-controls')) return;
       if (inViewRef.current && !manuallyPausedRef.current && !ambientAudio.isPlaying) {
         attemptAutoPlay();
@@ -153,14 +153,16 @@ export default function PresenceCard({ lanyard, loading, onNotify }) {
       }
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
-    window.addEventListener('keydown', handleFirstGesture, { passive: true });
-    window.addEventListener('touchstart', handleFirstGesture, { passive: true });
+    window.addEventListener('click', handleUserActivation, { passive: true });
+    window.addEventListener('pointerup', handleUserActivation, { passive: true });
+    window.addEventListener('touchend', handleUserActivation, { passive: true });
+    window.addEventListener('keydown', handleUserActivation, { passive: true });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('click', handleUserActivation);
+      window.removeEventListener('pointerup', handleUserActivation);
+      window.removeEventListener('touchend', handleUserActivation);
+      window.removeEventListener('keydown', handleUserActivation);
     };
   }, [attemptAutoPlay]);
 
